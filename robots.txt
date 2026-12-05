@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /beta-
+Disallow: /fk-
+Disallow: /lab-
+Disallow: /rw-
