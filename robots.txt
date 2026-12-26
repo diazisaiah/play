@@ -4,6 +4,7 @@ Disallow: /fk-
 Disallow: /gbt-
 Disallow: /lab-
 Disallow: /mi-
+Disallow: /mmb-
 Disallow: /rf-
 Disallow: /rfs-
 Disallow: /rw-
