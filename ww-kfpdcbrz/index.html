@@ -21,8 +21,12 @@ h2 { font: 400 28px/1.2 Wild, monospace; margin: 0 0 18px; color: var(--line); }
 	clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px); }
 .get:hover { background: #ffc566; }
 .get:focus-visible { outline: 3px solid var(--line); outline-offset: -6px; }
+.get.mac { background: var(--panel); color: var(--line); box-shadow: inset 0 0 0 2px var(--line); }
+.get.mac:hover { background: #14384b; }
+.small + .get { margin-top: 20px; }
 .small { display: block; margin-top: 12px; color: var(--words); font-size: 15px; text-shadow: 0 1px 5px #000; }
 section { padding: 56px 20px; }
+h2.next { margin-top: 44px; }
 ol { margin: 0; padding-left: 1.3em; max-width: 44em; } li { margin: 0 0 10px; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 44px; }
 dl { display: grid; grid-template-columns: minmax(8.5em, auto) 1fr; gap: 9px 16px; margin: 0; align-content: start; }
@@ -39,15 +43,24 @@ dt { color: var(--warm); } dd { margin: 0; }
 	<p>Crash on an island full of wild machines. Knock them out, hack them, ride them, and put them to work at your base.</p>
 	<a class="get" href="https://github.com/diazisaiah/play/releases/download/ww-kfpdcbrz/Wildware.zip">Download for Windows</a>
 	<span class="small">110 MB zip. Early test version, single player, keyboard and mouse or controller.</span>
+	<a class="get mac" href="https://github.com/diazisaiah/play/releases/download/ww-kfpdcbrz/WildwareMac.zip">Download for Mac</a>
+	<span class="small">139 MB zip. macOS 11 or newer. Not tried on a real Mac yet.</span>
 </div></header>
 
 <section><div class="in">
-	<h2>How to start</h2>
+	<h2>How to start on Windows</h2>
 	<ol>
 		<li>Download the zip, right-click it and choose <b>Extract All</b>.</li>
 		<li>Open the Wildware folder and start <b>Wildware.exe</b>. Keep the files in the folder together.</li>
 		<li>If Windows says it protected your PC, choose <b>More info</b>, then <b>Run anyway</b>. It says this because the game isn't signed yet.</li>
 		<li>Plug in a controller at any time. If the game runs slowly, lower <b>Settings &gt; Video &gt; Quality</b>.</li>
+	</ol>
+	<h2 class="next">How to start on a Mac</h2>
+	<ol>
+		<li>Download the zip and double-click it to unpack it. Move <b>Wildware</b> to your Applications folder.</li>
+		<li>Open it once. The Mac says it can't check the app, because the game isn't signed yet. Choose <b>Done</b>, not Move to Trash.</li>
+		<li>Go to <b>System Settings &gt; Privacy &amp; Security</b>, scroll down and choose <b>Open Anyway</b>. You only do this once.</li>
+		<li>To play with a controller, connect it over Bluetooth.</li>
 	</ol>
 </div></section>
 
