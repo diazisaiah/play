@@ -8,3 +8,4 @@ Disallow: /mmb-
 Disallow: /rf-
 Disallow: /rfs-
 Disallow: /rw-
+Disallow: /ww-

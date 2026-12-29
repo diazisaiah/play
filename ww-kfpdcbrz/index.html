@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wildware</title>
+<link rel="icon" href="icon.png">
+<style>
+@font-face { font-family: Wild; src: url(font.ttf); font-display: swap; }
+:root { --deep: #07131c; --panel: #0c1e2b; --line: #35d0f0; --words: #d9eef5; --quiet: #93b3c1; --warm: #ffb03a; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--deep); color: var(--words); font: 17px/1.55 system-ui, "Segoe UI", sans-serif; }
+.hero { min-height: 92vh; display: flex; align-items: flex-end; padding: 6vh 20px 7vh;
+	background: linear-gradient(to top, var(--deep) 2%, rgba(7,19,28,.72) 34%, rgba(7,19,28,0) 72%), url(works.webp) 62% 40% / cover no-repeat; }
+.in { width: 100%; max-width: 1040px; margin: 0 auto; }
+h1 { font: 400 clamp(54px, 12vw, 128px)/1 Wild, monospace; margin: 0; color: var(--line); text-shadow: 0 4px 0 #06202c; }
+h2 { font: 400 28px/1.2 Wild, monospace; margin: 0 0 18px; color: var(--line); }
+.hero p { max-width: 34em; margin: 14px 0 26px; font-size: 19px; text-shadow: 0 1px 6px #000; }
+.get { display: inline-block; padding: 17px 30px; background: var(--warm); color: #1c1204; text-decoration: none; font: 400 25px/1.1 Wild, monospace;
+	clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px); }
+.get:hover { background: #ffc566; }
+.get:focus-visible { outline: 3px solid var(--line); outline-offset: -6px; }
+.small { display: block; margin-top: 12px; color: var(--words); font-size: 15px; text-shadow: 0 1px 5px #000; }
+section { padding: 56px 20px; }
+ol { margin: 0; padding-left: 1.3em; max-width: 44em; } li { margin: 0 0 10px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 44px; }
+dl { display: grid; grid-template-columns: minmax(8.5em, auto) 1fr; gap: 9px 16px; margin: 0; align-content: start; }
+dt { color: var(--warm); } dd { margin: 0; }
+.sub { color: var(--quiet); margin: 0 0 20px; max-width: 44em; }
+.pic { height: 46vh; min-height: 260px; background: url(coast.webp) 60% 45% / cover; } .pic.b { background-image: url(slag.webp); }
+.panel { background: var(--panel); }
+@media (max-width: 720px) { .two { grid-template-columns: 1fr; } .hero { background-position: center, 66% 40%; } }
+</style>
+</head>
+<body>
+<header class="hero"><div class="in">
+	<h1>WILDWARE</h1>
+	<p>Crash on an island full of wild machines. Knock them out, hack them, ride them, and put them to work at your base.</p>
+	<a class="get" href="https://github.com/diazisaiah/play/releases/download/ww-kfpdcbrz/Wildware.zip">Download for Windows</a>
+	<span class="small">110 MB zip. Early test version, single player, keyboard and mouse or controller.</span>
+</div></header>
+
+<section><div class="in">
+	<h2>How to start</h2>
+	<ol>
+		<li>Download the zip, right-click it and choose <b>Extract All</b>.</li>
+		<li>Open the Wildware folder and start <b>Wildware.exe</b>. Keep the files in the folder together.</li>
+		<li>If Windows says it protected your PC, choose <b>More info</b>, then <b>Run anyway</b>. It says this because the game isn't signed yet.</li>
+		<li>Plug in a controller at any time. If the game runs slowly, lower <b>Settings &gt; Video &gt; Quality</b>.</li>
+	</ol>
+</div></section>
+
+<div class="pic" role="img" aria-label="A robot riding a machine along the coast"></div>
+
+<section class="panel"><div class="in">
+	<h2>Controller</h2>
+	<p class="sub">Xbox names first, PlayStation second. In menus the left stick moves a pointer and A or Cross clicks.</p>
+	<div class="two">
+		<dl>
+			<dt>Left stick</dt><dd>Move, click it to sprint</dd>
+			<dt>Right stick</dt><dd>Look, click it to scan a machine</dd>
+			<dt>RT / R2</dt><dd>Attack, place a piece</dd>
+			<dt>LT / L2</dt><dd>Heavy attack, aim, remove a piece</dd>
+			<dt>A / Cross</dt><dd>Jump</dd>
+			<dt>B / Circle</dt><dd>Dodge</dd>
+			<dt>X / Square</dt><dd>Interact, pick up</dd>
+		</dl>
+		<dl>
+			<dt>Y / Triangle</dt><dd>Ride, get off</dd>
+			<dt>RB / R1</dt><dd>Next weapon</dd>
+			<dt>LB / L1</dt><dd>Tap: chip ability. Hold: team orders and more menus</dd>
+			<dt>D-pad</dt><dd>Up inventory, down build, left spyglass, right repair kit</dd>
+			<dt>View / Create</dt><dd>Map</dd>
+			<dt>Menu / Options</dt><dd>Pause and settings</dd>
+		</dl>
+	</div>
+</div></section>
+
+<div class="pic b" role="img" aria-label="A robot fighting in the Slag Flats"></div>
+</body>
+</html>
