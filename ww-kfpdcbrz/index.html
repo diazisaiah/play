@@ -3,102 +3,285 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07131c">
+<meta name="description" content="A single player survival game on an island full of wild machines.">
 <title>Wildware</title>
 <link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon_phone.png">
+<link rel="preload" as="image" href="pics/works.webp">
 <style>
 @font-face { font-family: Wild; src: url(font.ttf); font-display: swap; }
-:root { --deep: #07131c; --panel: #0c1e2b; --line: #35d0f0; --words: #d9eef5; --quiet: #93b3c1; --warm: #ffb03a; }
+:root { --deep: #07131c; --panel: #0c1e2b; --line: #35d0f0; --words: #dceff5; --quiet: #a3c0cc; --warm: #ffb03a; --ink: #1c1204;
+	--side: max(22px, 5vw, env(safe-area-inset-left)); --cut: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--deep); color: var(--words); font: 17px/1.55 system-ui, "Segoe UI", sans-serif; }
-.hero { min-height: 92vh; display: flex; align-items: flex-end; padding: 6vh 20px 7vh;
-	background: linear-gradient(to top, var(--deep) 2%, rgba(7,19,28,.72) 34%, rgba(7,19,28,0) 72%), url(works.webp) 62% 40% / cover no-repeat; }
-.in { width: 100%; max-width: 1040px; margin: 0 auto; }
-h1 { font: 400 clamp(54px, 12vw, 128px)/1 Wild, monospace; margin: 0; color: var(--line); text-shadow: 0 4px 0 #06202c; }
-h2 { font: 400 28px/1.2 Wild, monospace; margin: 0 0 18px; color: var(--line); }
-.hero p { max-width: 34em; margin: 14px 0 26px; font-size: 19px; text-shadow: 0 1px 6px #000; }
-.get { display: inline-block; padding: 17px 30px; background: var(--warm); color: #1c1204; text-decoration: none; font: 400 25px/1.1 Wild, monospace;
-	clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px); }
-.get:hover { background: #ffc566; }
-.get:focus-visible { outline: 3px solid var(--line); outline-offset: -6px; }
-.get.mac { background: var(--panel); color: var(--line); box-shadow: inset 0 0 0 2px var(--line); }
-.get.mac:hover { background: #14384b; }
-.small + .get { margin-top: 20px; }
-.small { display: block; margin-top: 12px; color: var(--words); font-size: 15px; text-shadow: 0 1px 5px #000; }
-section { padding: 56px 20px; }
-h2.next { margin-top: 44px; }
-ol { margin: 0; padding-left: 1.3em; max-width: 44em; } li { margin: 0 0 10px; }
-.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 44px; }
-dl { display: grid; grid-template-columns: minmax(8.5em, auto) 1fr; gap: 9px 16px; margin: 0; align-content: start; }
-dt { color: var(--warm); } dd { margin: 0; }
-.sub { color: var(--quiet); margin: 0 0 20px; max-width: 44em; }
-.pic { height: 46vh; min-height: 260px; background: url(coast.webp) 60% 45% / cover; } .pic.b { background-image: url(slag.webp); }
-.panel { background: var(--panel); }
-@media (max-width: 720px) { .two { grid-template-columns: 1fr; } .hero { background-position: center, 66% 40%; } }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--deep); color: var(--words); font: 18px/1.55 system-ui, "Segoe UI", sans-serif; overflow-x: hidden; }
+h1, h2, h3, .btn, .pick, .theme, summary { font-family: Wild, ui-monospace, monospace; font-weight: 400; }
+h1, h2, h3, p { margin: 0; text-wrap: balance; } p { text-wrap: pretty; }
+h2 { font-size: clamp(34px, 5.4vw, 68px); line-height: 1.02; color: #fff; }
+a { color: var(--line); }
+:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
+/* first screen */
+.hero { position: relative; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; padding: 90px var(--side) clamp(30px, 6vh, 70px); isolation: isolate; overflow: hidden; }
+.hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 73% 40%; z-index: -2; }
+.hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, var(--deep), rgba(7,19,28,.6) 20%, rgba(7,19,28,0) 42%), linear-gradient(to right, rgba(7,19,28,.8), rgba(7,19,28,.5) 30%, rgba(7,19,28,0) 50%); }
+h1 { font-size: clamp(66px, 9.8vw, 190px); line-height: .82; margin-left: -.03em; color: #fff; text-shadow: 0 .035em 0 rgba(6,32,44,.85); }
+.lead { margin-top: 22px; max-width: min(24em, 40vw); font-size: clamp(19px, 1.7vw, 24px); line-height: 1.42; }
+.get { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 28px; align-items: stretch; }
+.btn { display: flex; flex-direction: column; justify-content: center; gap: 5px; min-height: 66px; padding: 12px 26px 13px; text-decoration: none; clip-path: var(--cut); font-size: 21px; line-height: 1.05; background: rgba(18,52,70,.94); color: #fff; transition: background .15s; order: 2; }
+.btn small { font: 14px/1.2 system-ui, "Segoe UI", sans-serif; color: var(--quiet); }
+.btn:hover { background: #1b4e68; }
+.btn.main { order: 1; background: var(--warm); color: var(--ink); font-size: 27px; padding: 14px 34px 15px; }
+.btn.main small { color: #553a0c; } .btn.main:hover { background: #ffc872; }
+.note { margin-top: 18px; font-size: 15px; color: var(--quiet); }
+.theme { position: absolute; top: max(20px, env(safe-area-inset-top)); right: var(--side); display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 18px; background: rgba(7,19,28,.72); clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); font-size: 17px; }
+.theme:hover { background: rgba(18,52,70,.95); }
+.bars { display: flex; align-items: flex-end; gap: 3px; height: 18px; } .bars i { width: 4px; height: 6px; background: var(--line); }
+.on .bars i { animation: bar .7s ease-in-out infinite alternate; } .bars i:nth-child(2) { animation-delay: -.45s !important; } .bars i:nth-child(3) { animation-delay: -.2s !important; }
+@keyframes bar { from { height: 5px; } to { height: 18px; } }
+
+/* the lineup */
+.herd { --u: 58px; position: relative; padding-top: clamp(60px, 9vw, 120px); background: linear-gradient(to bottom, var(--deep), #1d1c47 24%, #5a3470 52%, #c4596f 78%, #f0986a 100%); }
+.herd header { position: relative; padding: 0 var(--side); transition: opacity .3s; } .herd.tall header { opacity: 0; } .herd header p { margin-top: 14px; max-width: 37em; }
+.row { position: relative; display: flex; align-items: flex-end; gap: calc(var(--u) * .55); overflow-x: auto; overflow-y: hidden; padding: 34px var(--side) 0; height: calc(var(--u) * 10.6 + 100px); scrollbar-width: none; overscroll-behavior-x: contain; cursor: grab; }
+.row::-webkit-scrollbar { display: none; } .row.drag { cursor: grabbing; } .row.drag * { pointer-events: none; }
+.row button, .row .you { position: relative; flex: none; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; padding-bottom: 58px; cursor: inherit; }
+.row img { display: block; width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); margin-bottom: calc(var(--up, 0) * var(--u)); user-select: none; -webkit-user-drag: none; }
+.row span { position: absolute; bottom: 14px; white-space: nowrap; font: 16px/1 Wild, monospace; color: #e7cfc6; padding: 6px 9px; }
+.row button { min-width: 78px; } .row .you { min-width: 60px; }
+.row button[aria-pressed=true] span { background: var(--warm); color: var(--ink); }
+.row button:hover span { color: #fff; } .row button[aria-pressed=true]:hover span { color: var(--ink); }
+.row button:focus-visible { outline-offset: -4px; }
+.floor { position: absolute; left: 0; right: 0; bottom: 0; height: 74px; background: #241a2f; z-index: 0; } .row { z-index: 1; }
+.stage { position: relative; margin-top: calc(var(--u) * -5.4); }
+.plate { position: relative; background: #241a2f; padding: 10px var(--side) clamp(46px, 6vw, 80px); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px 40px; align-items: start; min-height: 190px; }
+.plate h3 { font-size: clamp(30px, 3.6vw, 46px); line-height: 1.05; color: var(--warm); }
+.plate p { margin-top: 8px; max-width: 42em; min-height: 4.7em; } .plate .good { min-height: 0; color: #fff; }
+.turn { display: flex; gap: 10px; } .turn button { width: 56px; height: 56px; display: grid; place-items: center; background: #3a2a4c; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+.turn button:hover { background: #54406b; } .turn svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 3; }
+
+/* places */
+.place { position: relative; display: flex; align-items: center; min-height: min(92vh, 56vw); padding: 60px var(--side); isolation: isolate; overflow: hidden; }
+.place img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--x, 70%) 40%; z-index: -2; }
+.place::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to right, rgba(7,19,28,.86), rgba(7,19,28,.6) 32%, rgba(7,19,28,0) 60%); }
+.place.low { align-items: flex-end; padding-bottom: 2.6vw; } .place.low p { max-width: 40em; margin-top: 10px; } .place.low::after { background: linear-gradient(to top, rgba(7,19,28,.92), rgba(7,19,28,.7) 24%, rgba(7,19,28,0) 48%); } .place.low div { width: 88vw; }
+.place div { width: min(27em, 42vw); } .place p { margin-top: 18px; }
+
+.modes { padding: clamp(64px, 9vw, 130px) var(--side); }
+.levels { display: grid; grid-template-columns: repeat(4, 1fr); margin: 40px 0 0; padding: 0; list-style: none; align-items: end; gap: 6px; }
+.levels li { display: flex; flex-direction: column; justify-content: flex-end; padding: 16px 18px; color: var(--ink); background: var(--c); height: var(--t); }
+.levels b { font: 400 clamp(19px, 2.6vw, 34px)/1 Wild, monospace; } .levels span { font-size: 15px; line-height: 1.3; margin-top: 6px; }
+.extra { display: grid; grid-template-columns: 1fr 1fr; gap: 30px 60px; margin-top: 44px; } .extra h3 { font-size: 28px; color: var(--warm); margin-bottom: 8px; }
+
+/* how to play */
+.how { background: var(--panel); padding: clamp(64px, 9vw, 130px) var(--side); }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 50px 70px; margin-top: 40px; align-items: start; }
+.phone { position: sticky; top: 40px; margin: 0; } .phone img { display: block; width: 100%; height: auto; aspect-ratio: 1400 / 644; border-radius: clamp(16px, 2.6vw, 34px); box-shadow: 0 0 0 clamp(5px, .7vw, 9px) #02080c, 0 0 0 clamp(7px, .85vw, 11px) #33505f; }
+.phone figcaption { margin-top: 24px; font-size: 16px; color: var(--quiet); }
+details { background: #0f2838; margin-bottom: 10px; clip-path: var(--cut); }
+summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 66px; padding: 12px 24px; font-size: 23px; line-height: 1.1; cursor: pointer; list-style: none; } summary::-webkit-details-marker { display: none; }
+summary:hover { background: #143449; } summary:focus-visible { outline-offset: -5px; }
+summary svg { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--line); stroke-width: 3; transition: transform .2s; } details[open] summary svg { transform: rotate(180deg); }
+.body { padding: 4px 24px 26px; } ol { margin: 0; padding-left: 1.25em; } li + li { margin-top: 10px; } .levels li { margin: 0; }
+.body .btn { display: inline-flex; margin: 0 0 20px; }
+dl { display: grid; grid-template-columns: minmax(7.4em, auto) 1fr; gap: 9px 18px; margin: 0; } dt { color: var(--warm); } dd { margin: 0; }
+footer { padding: 34px var(--side) 60px; color: var(--quiet); font-size: 15px; }
+
+@media (max-width: 760px) {
+	body { font-size: 17px; }
+	.hero { min-height: 0; padding-top: calc(min(52vh, 112vw) - 26px); padding-top: calc(min(52svh, 112vw) - 26px); padding-bottom: 20px; }
+	.hero > img { height: min(52vh, 112vw); height: min(52svh, 112vw); object-position: 88% 0; }
+	.hero::after { bottom: auto; height: min(52vh, 112vw); height: min(52svh, 112vw); background: linear-gradient(to top, var(--deep), rgba(7,19,28,0) 22%); }
+	.theme { position: static; order: 9; align-self: flex-start; margin-top: 18px; background: var(--panel); }
+	h1 { font-size: 21vw; } .lead { max-width: none; }
+	.btn { flex: 1 1 40%; padding-inline: 18px; } .btn.main { flex-basis: 100%; min-height: 76px; }
+	.herd { --u: 38px; } .plate { grid-template-columns: 1fr; gap: 18px; } .plate p { min-height: 7.8em; } .turn { order: -1; }
+	.place, .place.low { display: block; padding: 0 0 54px; min-height: 0; } .place img { position: static; display: block; height: auto; aspect-ratio: 1 / 1; } .place::after, .place.low::after { display: none; } .place div, .place.low div { width: auto; padding: 24px var(--side) 0; }
+	.levels li { padding: 12px 10px; } .levels span { font-size: 13px; }
+	.extra, .pair { grid-template-columns: 1fr; } .phone { position: static; }
+	summary, .body { padding-inline: 20px; }
+}
+@media (max-height: 520px) and (orientation: landscape) { .hero { padding-top: 60px; } .hero { padding-bottom: 20px; } .theme { top: auto; bottom: 24px; min-height: 44px; font-size: 15px; } .lead { margin-top: 12px; font-size: 16px; } .get { margin-top: 14px; } .get { gap: 9px; } .btn { min-height: 52px; font-size: 15px; padding: 8px 15px; } .btn small { font-size: 12px; } .btn.main { font-size: 19px; padding: 8px 20px; } .note { display: none; } h1 { font-size: 84px; } .lead { max-width: 45vw; } .herd { --u: 24px; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .on .bars i { animation: none; height: 14px; } }
 </style>
 </head>
 <body>
-<header class="hero"><div class="in">
+
+<header class="hero">
+	<img src="pics/works.webp" alt="A robot with a crossbow facing a giant machine stag in the jungle, lightning behind it">
+	<button class="theme" type="button" id="theme" aria-pressed="false"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span><span id="theme_word">Play the theme song</span></button>
 	<h1>WILDWARE</h1>
-	<p>Crash on an island full of wild machines. Knock them out, hack them, ride them, and put them to work at your base.</p>
-	<a class="get" href="play/">Play on your phone</a>
-	<span class="small">Opens in the browser, nothing to install. 64 MB to load, so use Wi-Fi the first time. Hold the phone sideways.</span>
-	<a class="get mac" href="https://github.com/diazisaiah/play/releases/download/ww-kfpdcbrz/Wildware.zip">Download for Windows</a>
-	<span class="small">110 MB zip. Early test version, single player, keyboard and mouse or controller.</span>
-	<a class="get mac" href="https://github.com/diazisaiah/play/releases/download/ww-kfpdcbrz/WildwareMac.zip">Download for Mac</a>
-	<span class="small">139 MB zip. macOS 11 or newer.</span>
-</div></header>
-
-<section><div class="in">
-	<h2>How to start on a phone</h2>
-	<ol>
-		<li>Tap <b>Play on your phone</b> and turn the phone sideways.</li>
-		<li>For the full screen on an iPhone, open the game, tap <b>Share</b>, then <b>Add to Home Screen</b>, and start it from there. Do this before your first game, because the Home Screen version keeps its own saves.</li>
-		<li>Your left thumb moves you, your right thumb looks around. Hold Attack and slide to keep swinging while you turn.</li>
-		<li>The game saves when you leave the page or lock the phone.</li>
-	</ol>
-	<h2 class="next">How to start on Windows</h2>
-	<ol>
-		<li>Download the zip, right-click it and choose <b>Extract All</b>.</li>
-		<li>Open the Wildware folder and start <b>Wildware.exe</b>. Keep the files in the folder together.</li>
-		<li>If Windows says it protected your PC, choose <b>More info</b>, then <b>Run anyway</b>. It says this because the game isn't signed yet.</li>
-		<li>Plug in a controller at any time. If the game runs slowly, lower <b>Settings &gt; Video &gt; Quality</b>.</li>
-	</ol>
-	<h2 class="next">How to start on a Mac</h2>
-	<ol>
-		<li>Download the zip and double-click it to unpack it. Move <b>Wildware</b> to your Applications folder.</li>
-		<li>Open it once. The Mac says it can't check the app, because the game isn't signed yet. Choose <b>Done</b>, not Move to Trash.</li>
-		<li>Go to <b>System Settings &gt; Privacy &amp; Security</b>, scroll down and choose <b>Open Anyway</b>. You only do this once.</li>
-		<li>To play with a controller, connect it over Bluetooth.</li>
-	</ol>
-</div></section>
-
-<div class="pic" role="img" aria-label="A robot riding a machine along the coast"></div>
-
-<section class="panel"><div class="in">
-	<h2>Controller</h2>
-	<p class="sub">Xbox names first, PlayStation second. In menus the left stick moves a pointer and A or Cross clicks.</p>
-	<div class="two">
-		<dl>
-			<dt>Left stick</dt><dd>Move, click it to sprint</dd>
-			<dt>Right stick</dt><dd>Look, click it to scan a machine</dd>
-			<dt>RT / R2</dt><dd>Attack, use the item in your hand, place a piece</dd>
-			<dt>LT / L2</dt><dd>Heavy attack, aim, look through the spyglass, remove a piece</dd>
-			<dt>A / Cross</dt><dd>Jump</dd>
-			<dt>B / Circle</dt><dd>Dodge</dd>
-			<dt>X / Square</dt><dd>Interact, pick up</dd>
-		</dl>
-		<dl>
-			<dt>Y / Triangle</dt><dd>Ride, get off</dd>
-			<dt>RB / R1</dt><dd>Right in the hotbar</dd>
-			<dt>LB / L1</dt><dd>Tap: left in the hotbar. Hold: team orders, chip ability and more menus</dd>
-			<dt>D-pad</dt><dd>Up inventory, down build, left takes out the spyglass, right repair kit</dd>
-			<dt>View / Create</dt><dd>Map</dd>
-			<dt>Menu / Options</dt><dd>Pause and settings</dd>
-		</dl>
+	<p class="lead">You crash on an island full of wild machines. Knock them out, hack them, ride them, and put them to work at your base.</p>
+	<div class="get">
+		<a class="btn" id="get_phone" href="play/">Play on your phone<small>In the browser, 66 MB</small></a>
+		<a class="btn main" id="get_windows" href="https://github.com/diazisaiah/play/releases/download/ww-kfpdcbrz/Wildware.zip">Download for Windows<small>131 MB zip</small></a>
+		<a class="btn" id="get_mac" href="https://github.com/diazisaiah/play/releases/download/ww-kfpdcbrz/WildwareMac.zip">Download for Mac<small>160 MB zip, macOS 11 or newer</small></a>
 	</div>
-</div></section>
+	<p class="note">Early test version. Single player. <a href="#how">How to install and play</a></p>
+</header>
 
-<div class="pic b" role="img" aria-label="A robot fighting in the Slag Flats"></div>
+<main>
+<section class="herd" aria-labelledby="herd_title">
+	<header><h2 id="herd_title">23 wild machines.<br>You can tame them all.</h2>
+	<p>That's you on the left, and everything is shown at its real size. Swipe along, and pick a machine to see what it's good for.</p></header>
+	<div class="stage"><div class="floor"></div><div class="row" id="row"></div></div>
+	<div class="plate"><div aria-live="polite"><h3 id="who"></h3><p class="good" id="good"></p><p id="what"></p></div>
+		<div class="turn"><button type="button" id="last" aria-label="Smaller machine"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><button type="button" id="next" aria-label="Bigger machine"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button></div></div>
+</section>
+
+<section class="place" style="--x: 72%"><img src="pics/coast.webp" loading="lazy" alt="A robot riding a saw-tailed raptor machine over an explosion on the beach">
+	<div><h2>You start with nothing</h2><p>Pick up scrap on the coast, make a baton and knock out your first machine. Hack it before it reboots and it's yours. Then get on and ride.</p></div></section>
+
+<section class="place low" style="--x: 58%"><img src="pics/base.webp" loading="lazy" alt="Machines at work around a lit base at sunset">
+	<div><h2>Put your machines to work</h2><p>Build anywhere, even up in the giant trees. Your machines mine, chop wood, haul, craft, make power and stand guard. Keep them charged and oiled, and be ready for raids.</p></div></section>
+
+<section class="place" style="--x: 78%"><img src="pics/slag.webp" loading="lazy" alt="A robot with a saber leaping over a fire-breathing machine crocodile">
+	<div><h2>Fight things much bigger than you</h2><p>Every machine has its own attacks and a weak spot to aim for. Use sabers, hammers, crossbows, launchers and traps, or let your team handle it.</p></div></section>
+
+<section class="place" style="--x: 80%"><img src="pics/frost.webp" loading="lazy" alt="A robot with a hammer jumping at a giant machine gorilla in the snow">
+	<div><h2>Cross the whole island</h2><p>The Overgrown Works, the molten Slag Flats, the frozen Frost Relay. Each area has tougher machines and better loot, and heat and cold you have to dress for.</p></div></section>
+
+<section class="place" style="--x: 68%"><img src="pics/core.webp" loading="lazy" alt="A robot and its machine running at a giant purple lion in front of the Hive">
+	<div><h2>Take on the Hive</h2><p>A boss stands at the end of each act. After the last one the game keeps going: join your best machines into stronger ones and call harder bosses.</p></div></section>
+
+<section class="modes">
+	<h2>Make it as hard as you like</h2>
+	<ul class="levels">
+		<li style="--c: #6fd6c4; --t: 120px"><b>Easy</b><span>Machines up to level 30</span></li>
+		<li style="--c: #ffd15c; --t: 160px"><b>Medium</b><span>Up to level 90</span></li>
+		<li style="--c: #ff9345; --t: 210px"><b>Hard</b><span>Up to level 150</span></li>
+		<li style="--c: #ff5d6c; --t: 280px"><b>Nightmare</b><span>Up to level 300</span></li>
+	</ul>
+	<div class="extra">
+		<div><h3>Hardcore</h3><p>You get one life. After that you're a hologram: you can look around your world, but you can't touch it.</p></div>
+		<div><h3>Tameless</h3><p>No machines of your own. You beat the whole game with your own two hands and whatever you can loot.</p></div>
+	</div>
+</section>
+
+<section class="how" id="how">
+	<h2>How to play</h2>
+	<div class="pair">
+		<div>
+			<details id="on_phone"><summary>On a phone<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 8 8 8 8-8"/></svg></summary><div class="body">
+				<ol>
+					<li>Open this page on your phone and tap <b>Play now</b>. Use Wi-Fi the first time.</li>
+					<li>When the game page opens on an iPhone, tap <b>Share</b>, then <b>Add to Home Screen</b>, and start it from there to get the full screen. Do this before your first game, because the Home Screen version keeps its own saves.</li>
+					<li>Hold the phone sideways. Your left thumb moves, your right thumb looks around. Hold Attack and slide to keep swinging while you turn.</li>
+					<li>The game saves when you leave the page or lock the phone.</li>
+				</ol></div></details>
+			<details id="on_windows"><summary>On Windows<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 8 8 8 8-8"/></svg></summary><div class="body">
+				<ol>
+					<li>Download the zip, right-click it and choose <b>Extract All</b>.</li>
+					<li>Open the Wildware folder and start <b>Wildware.exe</b>. Keep the files in the folder together.</li>
+					<li>If Windows says it protected your PC, choose <b>More info</b>, then <b>Run anyway</b>. It says this because the game isn't signed yet.</li>
+					<li>If it runs slowly, lower <b>Settings &gt; Video &gt; Quality</b>.</li>
+				</ol></div></details>
+			<details id="on_mac"><summary>On a Mac<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 8 8 8 8-8"/></svg></summary><div class="body">
+				<ol>
+					<li>Download the zip, double-click it to unpack it, and move <b>Wildware</b> to your Applications folder.</li>
+					<li>Open it once. The Mac says it can't check the app, because the game isn't signed yet. Choose <b>Done</b>, not Move to Trash.</li>
+					<li>Go to <b>System Settings &gt; Privacy &amp; Security</b>, scroll down and choose <b>Open Anyway</b>. You only do this once.</li>
+				</ol></div></details>
+			<details><summary>With a keyboard and mouse<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 8 8 8 8-8"/></svg></summary><div class="body">
+				<dl>
+					<dt>W A S D</dt><dd>Move. Shift sprints, Space jumps, Ctrl dodges</dd>
+					<dt>Left click</dt><dd>Attack, use, place</dd>
+					<dt>Right click</dt><dd>Heavy attack, aim</dd>
+					<dt>E</dt><dd>Interact, pick up</dd>
+					<dt>Q</dt><dd>Hold to scan a machine</dd>
+					<dt>F</dt><dd>Ride, get off</dd>
+					<dt>G and Z</dt><dd>Team: attack my target, follow or stay</dd>
+					<dt>B</dt><dd>Build</dd>
+					<dt>I, K, M</dt><dd>Inventory, crafting, map</dd>
+				</dl></div></details>
+			<details><summary>With a controller<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 8 8 8 8-8"/></svg></summary><div class="body">
+				<dl>
+					<dt>Left stick</dt><dd>Move, click it to sprint</dd>
+					<dt>Right stick</dt><dd>Look, click it to scan a machine</dd>
+					<dt>RT / R2</dt><dd>Attack, use, place</dd>
+					<dt>LT / L2</dt><dd>Heavy attack, aim</dd>
+					<dt>A / Cross</dt><dd>Jump</dd>
+					<dt>B / Circle</dt><dd>Dodge</dd>
+					<dt>X / Square</dt><dd>Interact, pick up</dd>
+					<dt>Y / Triangle</dt><dd>Ride, get off</dd>
+					<dt>RB / R1</dt><dd>Right in the hotbar</dd>
+					<dt>LB / L1</dt><dd>Tap: left in the hotbar. Hold: team orders and more menus</dd>
+					<dt>D-pad</dt><dd>Up inventory, down build, left spyglass, right repair kit</dd>
+					<dt>View / Create</dt><dd>Map</dd>
+					<dt>Menu / Options</dt><dd>Pause and settings</dd>
+				</dl></div></details>
+		</div>
+		<figure class="phone"><img src="pics/phone.webp" loading="lazy" width="1400" height="644" alt="The game on a phone, with a stick on the left and buttons on the right"><figcaption>The phone version has its own touch controls. Each finger keeps its own job, so you can move, look and attack at the same time.</figcaption></figure>
+	</div>
+</section>
+</main>
+
+<footer>Wildware is an early test version. Your saves stay on the device you play on.</footer>
+
+<audio id="song" src="play/music/title.m4a" preload="none" loop></audio>
+<script>
+// name, width and height in metres, off the ground, good for, about (from the game's own guide)
+const HERD = [
+	["scoopbill", "Scoopbill", 1.2, 1.22, 0, "Picking up loose items", "Waddles behind you and picks up scrap, copper, stones and sticks, then empties its bin into storage when you get home."],
+	["sparkwing", "Sparkwing", 1.16, .94, 1.3, "Knocking machines out, guarding", "Take two or three with you. They drain a machine's Stability while you hit it with the baton."],
+	["weldwing", "Weldwing", 1.32, 1.35, 1.2, "Repairing, crafting", "Keep one behind your team in every fight. It repairs everyone, but it breaks easily."],
+	["pickbot", "Pickbot", 1.29, 1.57, 0, "Mining", "The easiest first machine. Too small to ride, but it mines for you from the start."],
+	["snapjack", "Snapjack", 1.65, 1.65, 0, "Fighting in a pack", "Weak alone, strong in a group. Each Snapjack nearby adds damage, and twice as much against large machines."],
+	["barkclaw", "Barkclaw", 2.81, 1.1, 0, "Climbing, cutting wood", "Ride it into a giant tree, a cliff or a wall and it climbs. Wild ones wait in the trees and drop on you, so look up."],
+	["scrapclaw", "Scrapclaw", 3.58, 1.83, 0, "Cutting wood, taking hits", "Your first wood cutter. Its front claw blocks hits, so attack it from behind."],
+	["cartling", "Cartling", 3.1, 2, 0, "Carrying, getting around", "The best first ride. It carries a lot and it's fast for the coast."],
+	["sawstrider", "Sawstrider", 2.5, 2.17, 0, "Cutting wood, fighting", "A quick fighter you can ride early. That tail also cuts a lot of wood."],
+	["gustray", "Gustray", 3.3, 2.01, 1.6, "Flying, carrying", "The first flyer you can ride. It carries more than the Relay Kite, but it's a little slower."],
+	["stillback", "Stillback", 2.67, 2.62, 0, "Making power, taking hits", "Leave it at your base for power. It's slow, but it takes a lot of hits."],
+	["relay_kite", "Relay Kite", 2.92, 2.65, 1.4, "Flying, knocking machines out", "The fastest machine there is. Scout from the air, and shoot from above to knock machines out."],
+	["cinderguard", "Cinderguard", 2.42, 2.86, 0, "Guarding, fighting", "Its shield blocks hits from the front. Let it guard your base or walk in front of you."],
+	["smeltjaw", "Smeltjaw", 5.75, 2.77, 0, "Fighting, cutting wood", "A huge bite. It rips through machines and trees, but it can't block hits."],
+	["borehead", "Borehead", 4.93, 3.1, 0, "Mining, fighting", "The best miner. Its drill hits hard too, and it can dig under enemies."],
+	["springhare", "Springhare", 2.4, 3.42, 0, "Getting around, carrying", "Fast, and it jumps over what others walk around."],
+	["kilnback", "Kilnback", 5.44, 3.19, 0, "Crafting, taking hits", "A base worker. In a fight it stands still and lobs burning shots from behind its shell."],
+	["assembler", "Assembler", 7.56, 3.24, 0, "Crafting, carrying", "The best crafter. Worth a trip to the Hive Core on its own."],
+	["frosthauler", "Frosthauler", 5.34, 3.88, 0, "Carrying, taking hits", "Carries more than anything except a Warden. The one to take on long trips."],
+	["coilmaw", "Coilmaw", 3.54, 4.74, 0, "Fighting, guarding", "Only a Warden does more damage. It strikes from under the ground."],
+	["arcstag", "Arcstag", 3.48, 5.57, 0, "Knocking machines out, getting around", "The best mount for hunting machines you want to keep. Every hit drains Stability."],
+	["ramstride", "Ramstride", 4.78, 6.14, 0, "Fighting, taking hits", "Leaps into groups and slams them. Good against elites and raids."],
+	["warden", "Warden", 10.93, 10.53, 0, "Fighting, guarding, carrying", "The strongest machine in the wild. Hard to knock out, and worth it."]];
+const $ = id => document.getElementById(id), row = $("row"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const shape = (id, w, h, up) => `<img src="pics/m_${id}.webp" alt="" draggable="false" style="--w:${w};--h:${h};--up:${up}">`;
+row.innerHTML = `<div class="you">${shape("you", .89, 2.01, 0)}<span>You</span></div>` + HERD.map((m, i) => `<button type="button" data-i="${i}" aria-pressed="false">${shape(m[0], m[2], m[3], m[4])}<span>${m[1]}</span></button>`).join("");
+const all = [...row.querySelectorAll("button")];
+let now = 0;
+function show(i, go) {
+	now = (i + HERD.length) % HERD.length;
+	all.forEach((b, k) => b.setAttribute("aria-pressed", k === now));
+	const m = HERD[now], b = all[now];
+	$("who").textContent = m[1]; $("good").textContent = "Good for: " + m[5].charAt(0).toLowerCase() + m[5].slice(1); $("what").textContent = m[6];
+	if (go) row.scrollTo({ left: b.offsetLeft + b.offsetWidth / 2 - row.clientWidth / 2, behavior: calm ? "auto" : "smooth" });
+}
+show(0);
+// the tall ones need the sky
+const sky = () => document.querySelector(".herd").classList.toggle("tall", row.scrollLeft + row.clientWidth * .8 > all[19].offsetLeft);
+row.addEventListener("scroll", sky, { passive: true }); addEventListener("resize", sky);
+$("last").onclick = () => show(now - 1, true); $("next").onclick = () => show(now + 1, true);
+// drag with a mouse; fingers scroll it by themselves
+let from = null, moved = false;
+row.addEventListener("pointerdown", e => { moved = false; if (e.pointerType === "mouse") from = [e.clientX, row.scrollLeft]; });
+addEventListener("pointermove", e => { if (!from) return; const d = e.clientX - from[0]; if (Math.abs(d) > 6) { moved = true; row.classList.add("drag"); } row.scrollLeft = from[1] - d; });
+addEventListener("pointerup", () => { from = null; setTimeout(() => row.classList.remove("drag")); });
+row.addEventListener("click", e => { const b = e.target.closest("button"); if (b && !moved) show(+b.dataset.i, true); });
+
+// your own device first
+const ua = navigator.userAgent, phone = /iPhone|iPad|Android/.test(ua) || /Mac/.test(ua) && navigator.maxTouchPoints > 1, mac = !phone && /Mac/.test(ua);
+const mine = phone ? "phone" : mac ? "mac" : "windows";
+for (const d of ["phone", "windows", "mac"]) $("get_" + d).classList.toggle("main", d === mine);
+$("on_" + mine).open = true;
+if (phone) $("get_phone").firstChild.textContent = "Play now";
+
+const song = $("song"), theme = $("theme");
+theme.onclick = () => song.paused ? song.play() : song.pause();
+for (const e of ["play", "pause"]) song.addEventListener(e, () => { const on = !song.paused; theme.classList.toggle("on", on); theme.setAttribute("aria-pressed", on); $("theme_word").textContent = on ? "Pause the theme song" : "Play the theme song"; });
+</script>
 </body>
 </html>
