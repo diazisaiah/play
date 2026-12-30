@@ -1,0 +1,232 @@
+// The page round the browser version: loading, music, the edges of the screen, saving when you leave, and a report for bugs.
+// The game talks to it through window.wild (game/core/web.gd). Built by tools/web.sh.
+window.wild = (function () {
+	'use strict';
+	const id = (n) => document.getElementById(n);
+	const lines = [];                 // the last things the game said, for the report
+	function keep(kind, words) { lines.push(kind + ' ' + String(words).slice(0, 400)); if (lines.length > 120) { lines.shift(); } }
+	for (const k of ['error', 'warn', 'log']) {
+		const was = console[k].bind(console);
+		console[k] = function () { keep(k === 'log' ? ' ' : k === 'warn' ? '?' : '!', Array.prototype.join.call(arguments, ' ')); was.apply(null, arguments); };
+	}
+	window.addEventListener('error', (e) => keep('!', e.message + ' ' + (e.filename || '') + ':' + e.lineno));
+	window.addEventListener('unhandledrejection', (e) => keep('!', 'promise: ' + e.reason));
+
+	const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+	const app = navigator.standalone === true || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+	const began = performance.now();
+	let ready = 0;
+
+	// ---- loading -----------------------------------------------------------------------------------------------
+	function bar(share) {
+		id('track').className = share < 0 ? 'track slide' : 'track';
+		id('bar').style.transform = share < 0 ? '' : 'translateX(' + (share * 100 - 100) + '%)';
+	}
+	function say(words) { id('say').textContent = words; }
+	function stop(words) {
+		say(words); bar(0);
+		const b = id('again'); b.style.display = 'block'; b.onclick = () => location.reload();
+		id('load').style.touchAction = 'auto';
+	}
+
+	// The game's files come packed in one .gz; they are unpacked straight into their place in memory, so there is never a second copy.
+	async function unpack(url, packed, whole, tell) {
+		const answer = await fetch(url);
+		if (!answer.ok) { throw new Error('The game files could not be loaded (' + answer.status + ')'); }
+		let got = 0;
+		const count = new TransformStream({ transform(part, on) { got += part.byteLength; tell(Math.min(got / packed, 1)); on.enqueue(part); } });
+		const out = new Uint8Array(whole);
+		let at = 0;
+		const from = answer.body.pipeThrough(count).pipeThrough(new DecompressionStream('gzip')).getReader();
+		for (;;) {
+			const { done, value } = await from.read();
+			if (done) { break; }
+			out.set(value, at); at += value.byteLength;
+		}
+		if (at !== whole) { throw new Error('The game files arrived incomplete'); }
+		return out;
+	}
+
+	// The engine comes packed too (9 MB, not 36). It asks for index.wasm as always and gets it unpacked on the way.
+	function engine_packed(stamp, packed, tell) {
+		const was = window.fetch.bind(window);
+		window.fetch = async function (what, how) {
+			if (!/index\.wasm$/.test(String(what && what.url || what))) { return was(what, how); }
+			const answer = await was('index.wasm.gz?' + stamp);
+			if (!answer.ok) { throw new Error('The engine could not be loaded (' + answer.status + ')'); }
+			let got = 0;
+			const count = new TransformStream({ transform(part, on) { got += part.byteLength; tell(Math.min(got / packed, 1)); on.enqueue(part); } });
+			return new Response(answer.body.pipeThrough(count).pipeThrough(new DecompressionStream('gzip')), { headers: { 'Content-Type': 'application/wasm' } });
+		};
+	}
+
+	async function start(config, sizes, stamp) {
+		const lack = [];
+		if (!window.WebAssembly) { lack.push('WebAssembly'); }
+		if (!window.DecompressionStream) { lack.push('a newer browser'); }
+		if (!document.createElement('canvas').getContext('webgl2')) { lack.push('WebGL 2'); }
+		if (lack.length) { stop('This browser is missing ' + lack.join(' and ') + '. Update it and try again.'); return; }
+		if (iphone && !app) { id('tip').textContent = 'Best full screen: tap Share, then Add to Home Screen, and open it from there.'; }
+		try {
+			config.canvas = id('canvas');
+			config.executable = 'index';
+			config.onProgress = null;
+			config.onExit = () => stop('The game was closed.');
+			config.onPrintError = function () { console.error.apply(console, arguments); };
+			const engine = new Engine(config);
+			let a = 0, b = 0;
+			const wasm = sizes.wasm, pack = sizes.pack;
+			const both = () => { const k = (a * wasm + b * pack) / (wasm + pack); bar(k); say('Downloading ' + Math.round((a * wasm + b * pack) / 1048576) + ' of ' + Math.round((wasm + pack) / 1048576) + ' MB'); };
+			both();
+			engine_packed(stamp, wasm, (k) => { a = k; both(); });
+			const files = unpack('index.pck.gz?' + stamp, pack, sizes.whole, (k) => { b = k; both(); });
+			await engine.init('index');
+			a = 1; both();
+			const buffer = await files;
+			say('Starting'); bar(-1);
+			await engine.preloadFile(buffer.buffer, 'index.pck');
+			await new Promise((ok) => setTimeout(ok, 60));
+			await engine.start({ args: ['--main-pack', 'index.pck'], canvas: config.canvas });
+			ready = performance.now() - began;
+			settle();
+		} catch (e) {
+			keep('!', 'start: ' + (e && e.stack || e));
+			stop(String(e && e.message || e));
+		}
+	}
+
+	// The dark screen goes when frames come smoothly.
+	function settle() {
+		let last = 0, good = 0;
+		(function tick(now) {
+			good = last && now - last < 120 ? good + 1 : 0; last = now;
+			if (good >= 6) { id('load').style.opacity = 0; id('load').style.pointerEvents = 'none'; setTimeout(() => { id('load').style.display = 'none'; }, 400); return; }
+			requestAnimationFrame(tick);
+		})(0);
+	}
+
+	// ---- the phone itself --------------------------------------------------------------------------------------
+	// Safari must not zoom, scroll, select or go a page back while you play.
+	for (const k of ['gesturestart', 'gesturechange', 'gestureend', 'dblclick', 'contextmenu', 'selectstart']) {
+		document.addEventListener(k, (e) => e.preventDefault(), { passive: false });
+	}
+	document.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+	document.addEventListener('touchstart', (e) => { if (e.target.id === 'canvas') { e.preventDefault(); } }, { passive: false });
+
+	const probe = document.createElement('div');
+	probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
+	document.documentElement.appendChild(probe);
+	// left, top, right, bottom in points, then the points across and down
+	function edges() {
+		const s = getComputedStyle(probe), n = (v) => parseFloat(v) || 0;
+		return [n(s.paddingLeft), n(s.paddingTop), n(s.paddingRight), n(s.paddingBottom), innerWidth, innerHeight].join(' ');
+	}
+
+	let lock = null;
+	function awake() {
+		if (navigator.wakeLock && !lock && document.visibilityState === 'visible') {
+			lock = 1;
+			navigator.wakeLock.request('screen').then((l) => { lock = l; l.addEventListener('release', () => { lock = null; }); }, () => { lock = null; });
+		}
+	}
+
+	let away = null;                  // the game's own function: pause and save
+	function gone() {
+		if (away) { try { away([]); } catch (e) { keep('!', 'away: ' + e); } }
+		if (window.wildFS) { window.wildFS.sync(); }
+		if (sound) { for (const k in songs) { if (songs[k].el) { songs[k].el.pause(); } } sound.suspend(); }
+	}
+	function back() {
+		if (sound) { sound.resume(); for (const k in songs) { if (songs[k].el) { songs[k].el.play().catch(() => {}); } } }
+		awake();
+	}
+	document.addEventListener('visibilitychange', () => (document.visibilityState === 'hidden' ? gone() : back()));
+	window.addEventListener('pagehide', gone);
+
+	// ---- music -------------------------------------------------------------------------------------------------
+	// Songs are streamed (two players that take turns), so a song never sits unpacked in memory. The sounds of the air are short loops.
+	let sound = null, players = [], songs = {}, loops = {}, blessed = false;
+	const QUIET = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+	function open() {
+		if (sound) { return; }
+		sound = new (window.AudioContext || window.webkitAudioContext)();
+		for (let i = 0; i < 3; i++) {
+			const el = new Audio(); el.preload = 'auto'; el.playsInline = true;
+			const gain = sound.createGain(); gain.gain.value = 0;
+			sound.createMediaElementSource(el).connect(gain); gain.connect(sound.destination);
+			players.push({ el, gain, key: '' });
+		}
+	}
+	// A phone only lets a player make sound once it was started by a touch: all three are, on the first one.
+	function bless() {
+		open(); awake();
+		if (sound.state !== 'running') { sound.resume(); }
+		if (blessed) { return; }
+		blessed = true;
+		for (const p of players) {
+			if (p.key === '') { p.el.src = QUIET; p.el.play().catch(() => {}); } else { p.el.play().catch(() => {}); }
+		}
+		for (const k in songs) { if (songs[k].el) { songs[k].el.play().catch(() => {}); } }
+	}
+	for (const k of ['touchend', 'mousedown', 'keydown']) { window.addEventListener(k, bless, { capture: true, passive: true }); }
+
+	function play(key, url, at, twice) {
+		try {
+			open();
+			if (songs[key]) { return; }
+			const p = players.find((q) => q.key === '') || players[0];
+			if (p.key !== '') { end(p.key); }
+			p.key = key; p.gain.gain.value = 0;
+			p.el.src = url; p.el.loop = !!twice;
+			if (at > 0) { p.el.addEventListener('loadedmetadata', () => { p.el.currentTime = at; }, { once: true }); }
+			p.el.play().catch(() => {});
+			songs[key] = p;
+		} catch (e) { keep('!', 'song: ' + e); }
+	}
+	async function air(key, url) {
+		try {
+			open();
+			if (songs[key]) { return; }
+			const gain = sound.createGain(); gain.gain.value = 0; gain.connect(sound.destination);
+			const s = songs[key] = { gain };
+			const raw = await sound.decodeAudioData(await (await fetch(url)).arrayBuffer());
+			if (songs[key] !== s) { return; }
+			// its end is blended into its start, so you don't hear it go round
+			const n = Math.floor(raw.sampleRate * 0.6), long = raw.length - n;
+			const whole = sound.createBuffer(raw.numberOfChannels, long, raw.sampleRate);
+			for (let c = 0; c < raw.numberOfChannels; c++) {
+				const from = raw.getChannelData(c), to = whole.getChannelData(c);
+				to.set(from.subarray(0, long));
+				for (let i = 0; i < n; i++) { const k = i / n; to[i] = from[i] * Math.sqrt(k) + from[long + i] * Math.sqrt(1 - k); }
+			}
+			s.node = sound.createBufferSource(); s.node.buffer = whole; s.node.loop = true; s.node.connect(gain); s.node.start();
+		} catch (e) { keep('!', 'air: ' + e); }
+	}
+	function loud(key, much) { const p = songs[key]; if (p) { p.gain.gain.setTargetAtTime(much, sound.currentTime, 0.03); } }
+	function end(key) {
+		const p = songs[key];
+		if (!p) { return; }
+		delete songs[key];
+		if (p.el) { p.el.pause(); p.key = ''; p.gain.gain.value = 0; } else { if (p.node) { p.node.stop(); } p.gain.disconnect(); }
+	}
+
+	// ---- for bug reports ---------------------------------------------------------------------------------------
+	function report(words) {
+		const gl = id('canvas').getContext('webgl2'), more = gl && gl.getExtension('WEBGL_debug_renderer_info');
+		return ['Wildware browser report', new Date().toISOString(), navigator.userAgent,
+			'screen ' + innerWidth + 'x' + innerHeight + ' at ' + devicePixelRatio + ', edges ' + edges() + (app ? ', from the home screen' : ', in the browser'),
+			'graphics ' + (gl ? gl.getParameter(more ? more.UNMASKED_RENDERER_WEBGL : gl.RENDERER) : 'none') + (gl && gl.isContextLost() ? ' LOST' : ''),
+			'loaded in ' + Math.round(ready / 100) / 10 + ' s, played ' + Math.round((performance.now() - began) / 60000) + ' min', words, '', 'last lines:'].concat(lines.slice(-60)).join('\n');
+	}
+	function copy(words) {
+		const text = report(words);
+		const old = () => {
+			const t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;top:0;opacity:0;-webkit-user-select:text;user-select:text';
+			document.body.appendChild(t); t.select(); t.setSelectionRange(0, text.length); document.execCommand('copy'); t.remove();
+		};
+		if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).catch(old); } else { old(); }
+	}
+	id('canvas').addEventListener('webglcontextlost', () => { gone(); id('load').style.cssText = 'display:flex;opacity:1'; stop('The phone ran out of graphics memory. Your game was saved.'); });
+
+	return { start, edges, play, air, loud, end, copy, report, lines, iphone, app, set away(f) { away = f; } };
+})();

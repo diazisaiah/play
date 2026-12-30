@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Wildware">
+<meta name="theme-color" content="#07131c">
+<meta name="format-detection" content="telephone=no">
+<title>Wildware</title>
+<link rel="icon" href="../icon.png">
+<link rel="apple-touch-icon" href="../icon.png">
+<link rel="manifest" href="app.webmanifest">
+<style>
+@font-face { font-family: Wild; src: url(../font.ttf); font-display: swap; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #07131c; color: #d9eef5; font: 16px/1.4 Wild, monospace; overscroll-behavior: none;
+	touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-text-size-adjust: 100%; }
+body { position: fixed; inset: 0; }
+#canvas { display: block; position: fixed; left: 0; top: 0; outline: none; touch-action: none; }
+#load { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; text-align: center;
+	padding: 0 24px calc(env(safe-area-inset-bottom) + 7vh);
+	background: linear-gradient(to top, #07131c 6%, rgba(7,19,28,.55) 48%, rgba(7,19,28,.15)), url(../works.webp) 62% 40% / cover no-repeat, #07131c; transition: opacity .35s; }
+#load h1 { font: 400 clamp(46px, 11vw, 96px)/1 Wild, monospace; margin: 0 0 18px; color: #35d0f0; text-shadow: 0 4px 0 #06202c; }
+.track { width: min(62vw, 420px); height: 8px; background: #0c2431; clip-path: polygon(4px 0, 100% 0, 100% 4px, calc(100% - 4px) 100%, 0 100%, 0 4px); overflow: hidden; }
+.bar { width: 100%; height: 100%; background: #35d0f0; transform: translateX(-100%); }
+.slide .bar { width: 38%; animation: go 1.15s ease-in-out infinite; }
+@keyframes go { from { transform: translateX(-110%); } to { transform: translateX(280%); } }
+#say { margin-top: 12px; min-height: 1.4em; color: #93b3c1; font-size: 15px; max-width: 34em; }
+#tip { margin-top: 6px; min-height: 1.4em; color: #ffb03a; font-size: 14px; max-width: 36em; }
+#again { display: none; margin-top: 14px; padding: 12px 28px; border: 0; background: #ffb03a; color: #1c1204; font: 400 19px/1 Wild, monospace; }
+#turn { position: fixed; inset: 0; z-index: 9; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 26px; background: #07131c; color: #35d0f0; font-size: 21px; text-align: center; padding: 30px; }
+#turn svg { width: 120px; height: 120px; animation: tip 2.4s ease-in-out infinite; }
+@keyframes tip { 0%, 25% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+@media (orientation: portrait) and (pointer: coarse) { #turn { display: flex; } }
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="-1"></canvas>
+<div id="load"><h1>WILDWARE</h1><div class="track" id="track"><div class="bar" id="bar"></div></div><div id="say">Loading</div><div id="tip"></div><button id="again" type="button">Try again</button></div>
+<div id="turn"><svg viewBox="0 0 120 120" fill="none" stroke="#35d0f0" stroke-width="5" aria-hidden="true"><path d="M40 12h40l6 6v84l-6 6H40l-6-6V18z"/><path d="M52 96h16" stroke-width="4"/></svg><div>Turn your phone sideways</div></div>
+<script src="wild.js?f96302b1b1"></script>
+<script src="index.js?f96302b1b1"></script>
+<script>wild.start({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":68107108,"index.wasm":38034280},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}, {"pack":58147090,"whole":68107108,"wasm":9255922}, "f96302b1b1");</script>
+</body>
+</html>
+
