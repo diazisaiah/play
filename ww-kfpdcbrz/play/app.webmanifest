@@ -1,1 +1,1 @@
-{"name": "Wildware", "short_name": "Wildware", "start_url": "./", "display": "fullscreen", "orientation": "landscape", "background_color": "#07131c", "theme_color": "#07131c", "icons": [{"src": "../icon.png", "sizes": "256x256", "type": "image/png"}]}
+{"name": "Wildware", "short_name": "Wildware", "start_url": "./", "display": "fullscreen", "orientation": "landscape", "background_color": "#07131c", "theme_color": "#07131c", "icons": [{"src": "../icon_phone.png", "sizes": "360x360", "type": "image/png"}]}
