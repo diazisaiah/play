@@ -17,6 +17,30 @@ window.wild = (function () {
 	const began = performance.now();
 	let ready = 0;
 
+	// ---- how often it draws ------------------------------------------------------------------------------------
+	// Evenly, every 2nd or 4th time the screen refreshes, instead of as often as the phone can: that is what makes it hot.
+	const raf = window.requestAnimationFrame.bind(window);
+	let gap = 0, drawn = 0, n = 0, busy = 0, since = performance.now();
+	window.requestAnimationFrame = function (f) {
+		return raf(function go(now) {
+			if (gap && now !== drawn && now - drawn < gap) { raf(go); return; }
+			if (now !== drawn) { n++; }
+			drawn = now;
+			const at = performance.now();
+			f(now);
+			busy += performance.now() - at;
+		});
+	};
+	function pace(most) { gap = most ? 1000 / most - 5 : 0; }
+	// frames a second, and how long the processor worked on each, since it was last asked
+	function load_() {
+		const t = performance.now(), words = (n / (t - since) * 1000).toFixed(1) + ' drawn a second, ' + (busy / Math.max(n, 1)).toFixed(1) + ' ms of work each';
+		n = 0; busy = 0; since = t;
+		return words;
+	}
+	setInterval(() => { recent = load_(); if (/watch/.test(location.search)) { console.log('PACE ' + recent); } }, 5000);
+	let recent = '';
+
 	// ---- loading -----------------------------------------------------------------------------------------------
 	function bar(share) {
 		id('track').className = share < 0 ? 'track slide' : 'track';
@@ -216,7 +240,7 @@ window.wild = (function () {
 		return ['Wildware browser report', new Date().toISOString(), navigator.userAgent,
 			'screen ' + innerWidth + 'x' + innerHeight + ' at ' + devicePixelRatio + ', edges ' + edges() + (app ? ', from the home screen' : ', in the browser'),
 			'graphics ' + (gl ? gl.getParameter(more ? more.UNMASKED_RENDERER_WEBGL : gl.RENDERER) : 'none') + (gl && gl.isContextLost() ? ' LOST' : ''),
-			'loaded in ' + Math.round(ready / 100) / 10 + ' s, played ' + Math.round((performance.now() - began) / 60000) + ' min', words, '', 'last lines:'].concat(lines.slice(-60)).join('\n');
+			'loaded in ' + Math.round(ready / 100) / 10 + ' s, played ' + Math.round((performance.now() - began) / 60000) + ' min', recent, words, '', 'last lines:'].concat(lines.slice(-60)).join('\n');
 	}
 	function copy(words) {
 		const text = report(words);
@@ -228,5 +252,5 @@ window.wild = (function () {
 	}
 	id('canvas').addEventListener('webglcontextlost', () => { gone(); id('load').style.cssText = 'display:flex;opacity:1'; stop('The phone ran out of graphics memory. Your game was saved.'); });
 
-	return { start, edges, play, air, loud, end, copy, report, lines, iphone, app, set away(f) { away = f; } };
+	return { start, pace, edges, play, air, loud, end, copy, report, lines, iphone, app, set away(f) { away = f; } };
 })();
