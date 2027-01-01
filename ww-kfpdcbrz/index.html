@@ -125,7 +125,7 @@ footer { padding: 34px var(--side) 60px; color: var(--quiet); font-size: 15px; }
 
 <main>
 <section class="herd" aria-labelledby="herd_title">
-	<header><h2 id="herd_title">23 wild machines.<br>You can tame them all.</h2>
+	<header><h2 id="herd_title">28 wild machines.<br>You can tame them all.</h2>
 	<p>That's you on the left, and everything is shown at its real size. Swipe along, and pick a machine to see what it's good for.</p></header>
 	<div class="stage"><div class="floor"></div><div class="row" id="row"></div></div>
 	<div class="plate"><div aria-live="polite"><h3 id="who"></h3><p class="good" id="good"></p><p id="what"></p></div>
@@ -142,7 +142,7 @@ footer { padding: 34px var(--side) 60px; color: var(--quiet); font-size: 15px; }
 	<div><h2>Fight things much bigger than you</h2><p>Every machine has its own attacks and a weak spot to aim for. Use sabers, hammers, crossbows, launchers and traps, or let your team handle it.</p></div></section>
 
 <section class="place" style="--x: 80%"><img src="pics/frost.webp" loading="lazy" alt="A robot with a hammer jumping at a giant machine gorilla in the snow">
-	<div><h2>Cross the whole island</h2><p>The Overgrown Works, the molten Slag Flats, the frozen Frost Relay. Each area has tougher machines and better loot, and heat and cold you have to dress for.</p></div></section>
+	<div><h2>Cross the whole island</h2><p>The Overgrown Works, the molten Slag Flats, the frozen Frost Relay, the Rust Marsh in the middle. Each area has tougher machines and better loot, and heat and cold you have to dress for.</p></div></section>
 
 <section class="place" style="--x: 68%"><img src="pics/core.webp" loading="lazy" alt="A robot and its machine running at a giant purple lion in front of the Hive">
 	<div><h2>Take on the Hive</h2><p>A boss stands at the end of each act. After the last one the game keeps going: join your best machines into stronger ones and call harder bosses.</p></div></section>
@@ -225,28 +225,33 @@ footer { padding: 34px var(--side) 60px; color: var(--quiet); font-size: 15px; }
 <script>
 // name, width and height in metres, off the ground, good for, about (from the game's own guide)
 const HERD = [
-	["scoopbill", "Scoopbill", 1.2, 1.22, 0, "Picking up loose items", "Waddles behind you and picks up scrap, copper, stones and sticks, then empties its bin into storage when you get home."],
+	["lampwing", "Lampwing", 0.95, 0.56, 1.1, "Lighting your way", "A firefly that follows you and lights up the ground at night and in caves. Its flash slows wild machines."],
+	["drainfly", "Drainfly", 1.27, 0.65, 1, "Taking Power", "Wild ones take your Power with every hit. Tame a few and they take it from wild machines and bring it to you."],
 	["sparkwing", "Sparkwing", 1.16, .94, 1.3, "Knocking machines out, guarding", "Take two or three with you. They drain a machine's Stability while you hit it with the baton."],
+	["barkclaw", "Barkclaw", 2.81, 1.1, 0, "Climbing, cutting wood", "Ride it into a giant tree, a cliff or a wall and it climbs. Wild ones wait in the trees and drop on you, so look up."],
+	["scoopbill", "Scoopbill", 1.2, 1.22, 0, "Picking up loose items", "Waddles behind you and picks up scrap, copper, stones and sticks, then empties its bin into storage when you get home."],
+	["pumpfrog", "Pumpfrog", 2.09, 1.31, 0, "Holding machines in place", "It spits mud that holds a machine where it stands, so you can hit it or hack it."],
 	["weldwing", "Weldwing", 1.32, 1.35, 1.2, "Repairing, crafting", "Keep one behind your team in every fight. It repairs everyone, but it breaks easily."],
+	["logjaw", "Logjaw", 2.08, 1.39, 0, "Cutting wood", "The beaver of the Rust Marsh. Nothing gets more wood from a tree, and you can ride it."],
 	["pickbot", "Pickhorn", 1.29, 1.57, 0, "Mining", "The easiest first machine. Too small to ride, but it mines for you from the start."],
 	["snapjack", "Watchhound", 1.65, 1.65, 0, "Fighting in a pack", "Weak alone, strong in a group. Each Watchhound nearby adds damage, and twice as much against large machines."],
-	["barkclaw", "Barkclaw", 2.81, 1.1, 0, "Climbing, cutting wood", "Ride it into a giant tree, a cliff or a wall and it climbs. Wild ones wait in the trees and drop on you, so look up."],
 	["scrapclaw", "Scrapclaw", 3.58, 1.83, 0, "Cutting wood, taking hits", "Your first wood cutter. Its front claw blocks hits, so attack it from behind."],
 	["cartling", "Haulox", 3.1, 2, 0, "Carrying, getting around", "The best first ride. It carries a lot and it's fast for the coast."],
-	["sawstrider", "Sawtail", 2.5, 2.17, 0, "Cutting wood, fighting", "A quick fighter you can ride early. That tail also cuts a lot of wood."],
 	["gustray", "Gustray", 3.3, 2.01, 1.6, "Flying, carrying", "The first flyer you can ride. It carries more than the Relay Owl, but it's a little slower."],
+	["sawstrider", "Sawtail", 2.5, 2.17, 0, "Cutting wood, fighting", "A quick fighter you can ride early. That tail also cuts a lot of wood."],
 	["stillback", "Stillback", 2.67, 2.62, 0, "Making power, taking hits", "Leave it at your base for power. It's slow, but it takes a lot of hits."],
 	["relay_kite", "Relay Owl", 2.92, 2.65, 1.4, "Flying, knocking machines out", "The fastest machine there is. Scout from the air, and shoot from above to knock machines out."],
-	["cinderguard", "Cinderbear", 2.42, 2.86, 0, "Guarding, fighting", "Its shield blocks hits from the front. Let it guard your base or walk in front of you."],
 	["smeltjaw", "Smeltjaw", 5.75, 2.77, 0, "Fighting, cutting wood", "A huge bite. It rips through machines and trees, but it can't block hits."],
+	["cinderguard", "Cinderbear", 2.42, 2.86, 0, "Guarding, fighting", "Its shield blocks hits from the front. Let it guard your base or walk in front of you."],
 	["borehead", "Borehead", 4.93, 3.1, 0, "Mining, fighting", "The best miner. Its drill hits hard too, and it can dig under enemies."],
-	["springhare", "Springhare", 2.4, 3.42, 0, "Getting around, carrying", "Fast, and it jumps over what others walk around."],
 	["kilnback", "Kilnback", 5.44, 3.19, 0, "Crafting, taking hits", "A base worker. In a fight it stands still and lobs burning shots from behind its shell."],
 	["assembler", "Assembler", 7.56, 3.24, 0, "Crafting, carrying", "The best crafter. Worth a trip to the Hive Core on its own."],
+	["springhare", "Springhare", 2.4, 3.42, 0, "Getting around, carrying", "Fast, and it jumps over what others walk around."],
 	["frosthauler", "Plowtusk", 5.34, 3.88, 0, "Carrying, taking hits", "Carries more than anything except a Warden. The one to take on long trips."],
 	["coilmaw", "Coilmaw", 3.54, 4.74, 0, "Fighting, guarding", "Only a Warden does more damage. It strikes from under the ground."],
 	["arcstag", "Arcstag", 3.48, 5.57, 0, "Knocking machines out, getting around", "The best mount for hunting machines you want to keep. Every hit drains Stability."],
 	["ramstride", "Hammerfist", 4.78, 6.14, 0, "Fighting, taking hits", "Leaps into groups and slams them. Good against elites and raids."],
+	["deckback", "Deckback", 9.52, 6.97, 0, "Carrying a base", "A walking base. Build an Outpost and stations on its back and take them with you."],
 	["warden", "Warden", 10.93, 10.53, 0, "Fighting, guarding, carrying", "The strongest machine in the wild. Hard to knock out, and worth it."]];
 const $ = id => document.getElementById(id), row = $("row"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const shape = (id, w, h, up) => `<img src="pics/m_${id}.webp" alt="" draggable="false" style="--w:${w};--h:${h};--up:${up}">`;
