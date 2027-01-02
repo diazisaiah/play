@@ -12,6 +12,34 @@ window.wild = (function () {
 	window.addEventListener('error', (e) => keep('!', e.message + ' ' + (e.filename || '') + ':' + e.lineno));
 	window.addEventListener('unhandledrejection', (e) => keep('!', 'promise: ' + e.reason));
 
+	// ---- one place where all sound comes out -------------------------------------------------------------------
+	// The engine's sounds and the page's music share it. A phone keeps each such place silent until you touch the screen, and the
+	// engine only asks when a finger comes down, which an iPhone doesn't count; so the page wakes it, for both.
+	const Out = window.AudioContext || window.webkitAudioContext;
+	let sound = null, heard = 0, still = 0;
+	function speakers() {
+		if (!sound && Out) {
+			sound = new Out();
+			const end = sound.destination, most = sound.createDynamicsCompressor();      // a lot at once stays clean
+			most.threshold.value = -5; most.knee.value = 4; most.ratio.value = 14; most.attack.value = 0.003; most.release.value = 0.12;
+			most.connect(end);
+			Object.defineProperty(sound, 'destination', { get: () => most });
+		}
+		return sound;
+	}
+	if (Out) { window.AudioContext = window.webkitAudioContext = function () { return speakers(); }; }
+	try { if (navigator.audioSession) { navigator.audioSession.type = 'playback'; } } catch (e) { /* older phones don't have it */ }
+	// Its clock must run. After a call or another app it can say "running" and be stuck.
+	setInterval(() => {
+		if (!sound || document.visibilityState === 'hidden') { return; }
+		still = sound.state === 'running' && sound.currentTime === heard ? still + 1 : 0;
+		heard = sound.currentTime;
+	}, 1000);
+	function wake() {
+		if (!sound) { return; }
+		if (still > 1) { still = 0; sound.suspend().then(() => sound.resume()).catch(() => {}); } else if (sound.state !== 'running') { sound.resume().catch(() => {}); }
+	}
+
 	const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 	const app = navigator.standalone === true || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
 	const began = performance.now();
@@ -161,7 +189,8 @@ window.wild = (function () {
 		if (sound) { for (const k in songs) { if (songs[k].el) { songs[k].el.pause(); } } sound.suspend(); }
 	}
 	function back() {
-		if (sound) { sound.resume(); for (const k in songs) { if (songs[k].el) { songs[k].el.play().catch(() => {}); } } }
+		wake();
+		for (const k in songs) { if (songs[k].el) { songs[k].el.play().catch(() => {}); } }
 		awake();
 	}
 	document.addEventListener('visibilitychange', () => (document.visibilityState === 'hidden' ? gone() : back()));
@@ -169,11 +198,11 @@ window.wild = (function () {
 
 	// ---- music -------------------------------------------------------------------------------------------------
 	// Songs are streamed (two players that take turns), so a song never sits unpacked in memory. The sounds of the air are short loops.
-	let sound = null, players = [], songs = {}, loops = {}, blessed = false;
+	let players = [], songs = {}, blessed = false;
 	const QUIET = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
 	function open() {
-		if (sound) { return; }
-		sound = new (window.AudioContext || window.webkitAudioContext)();
+		if (players.length) { return; }
+		speakers();
 		for (let i = 0; i < 3; i++) {
 			const el = new Audio(); el.preload = 'auto'; el.playsInline = true;
 			const gain = sound.createGain(); gain.gain.value = 0;
@@ -183,8 +212,7 @@ window.wild = (function () {
 	}
 	// A phone only lets a player make sound once it was started by a touch: all three are, on the first one.
 	function bless() {
-		open(); awake();
-		if (sound.state !== 'running') { sound.resume(); }
+		open(); awake(); wake();
 		if (blessed) { return; }
 		blessed = true;
 		for (const p of players) {
@@ -192,13 +220,13 @@ window.wild = (function () {
 		}
 		for (const k in songs) { if (songs[k].el) { songs[k].el.play().catch(() => {}); } }
 	}
-	for (const k of ['touchend', 'mousedown', 'keydown']) { window.addEventListener(k, bless, { capture: true, passive: true }); }
+	for (const k of ['touchend', 'pointerup', 'mousedown', 'click', 'keydown']) { window.addEventListener(k, bless, { capture: true, passive: true }); }
 
 	function play(key, url, at, twice) {
 		try {
 			open();
 			if (songs[key]) { return; }
-			const p = players.find((q) => q.key === '') || players[0];
+			const p = players.find((q) => q.key === '') || players.reduce((a, b) => (b.gain.gain.value < a.gain.gain.value ? b : a));
 			if (p.key !== '') { end(p.key); }
 			p.key = key; p.gain.gain.value = 0;
 			p.el.src = url; p.el.loop = !!twice;
@@ -206,6 +234,15 @@ window.wild = (function () {
 			p.el.play().catch(() => {});
 			songs[key] = p;
 		} catch (e) { keep('!', 'song: ' + e); }
+	}
+	// Seconds a song still has. -1: it is over. -2: it is still coming over the network (or the phone stopped it: then it is started again).
+	function left(key) {
+		const p = songs[key];
+		if (!p || !p.el) { return -1; }
+		if (p.el.ended || p.el.error) { return -1; }
+		if (p.el.paused && blessed && document.visibilityState === 'visible') { p.el.play().catch(() => {}); }
+		if (p.el.paused || p.el.readyState < 3 || !p.el.duration) { return -2; }
+		return p.el.duration - p.el.currentTime;
 	}
 	async function air(key, url) {
 		try {
@@ -240,7 +277,7 @@ window.wild = (function () {
 		return ['Wildware browser report', new Date().toISOString(), navigator.userAgent,
 			'screen ' + innerWidth + 'x' + innerHeight + ' at ' + devicePixelRatio + ', edges ' + edges() + (app ? ', from the home screen' : ', in the browser'),
 			'graphics ' + (gl ? gl.getParameter(more ? more.UNMASKED_RENDERER_WEBGL : gl.RENDERER) : 'none') + (gl && gl.isContextLost() ? ' LOST' : ''),
-			'loaded in ' + Math.round(ready / 100) / 10 + ' s, played ' + Math.round((performance.now() - began) / 60000) + ' min', recent, words, '', 'last lines:'].concat(lines.slice(-60)).join('\n');
+			'loaded in ' + Math.round(ready / 100) / 10 + ' s, played ' + Math.round((performance.now() - began) / 60000) + ' min', recent, 'sound ' + (sound ? sound.state + ' ' + sound.sampleRate + (still > 1 ? ' STUCK' : '') : 'none') + ', songs ' + Object.keys(songs).map((k) => k + ' ' + Math.round(left(k))).join(', '), words, '', 'last lines:'].concat(lines.slice(-60)).join('\n');
 	}
 	function copy(words) {
 		const text = report(words);
@@ -252,5 +289,5 @@ window.wild = (function () {
 	}
 	id('canvas').addEventListener('webglcontextlost', () => { gone(); id('load').style.cssText = 'display:flex;opacity:1'; stop('The phone ran out of graphics memory. Your game was saved.'); });
 
-	return { start, pace, edges, play, air, loud, end, copy, report, lines, iphone, app, set away(f) { away = f; } };
+	return { start, pace, edges, play, air, loud, left, end, copy, report, lines, iphone, app, set away(f) { away = f; } };
 })();
