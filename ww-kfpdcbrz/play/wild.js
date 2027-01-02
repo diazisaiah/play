@@ -271,13 +271,101 @@ window.wild = (function () {
 		if (p.el) { p.el.pause(); p.key = ''; p.gain.gain.value = 0; } else { if (p.node) { p.node.stop(); } p.gain.disconnect(); }
 	}
 
+	// ---- short sounds ------------------------------------------------------------------------------------------
+	// Every effect is unpacked once while the title shows and kept here. The players stand ready, already connected, so starting a
+	// sound is next to no work: the engine's own way unpacks a sound the moment you first hear it, and builds ten parts for each one.
+	const MOST = 14, made = [];
+	let ways = null, count = 0, hum = null;
+	// The engine keeps its sounds as QOA (qoaformat.org): 20 samples in 8 bytes, each guessed from the four before it.
+	function unqoa(b) {
+		const steps = [1, 7, 21, 45, 84, 138, 211, 304, 421, 562, 731, 928, 1157, 1419, 1715, 2048].map((s) => [0.75, 2.5, 4.5, 7].flatMap((k) => { const v = Math.floor(s * k + 0.5); return [v, -v]; }));
+		const d = new DataView(b.buffer, b.byteOffset, b.byteLength), total = d.getUint32(4), out = new Float32Array(total);
+		if (d.getUint32(0) !== 0x716f6166 || d.getUint8(8) !== 1) { throw new Error('not a sound'); }
+		const rate = d.getUint32(8) & 0xffffff, h = new Int32Array(4), w = new Int32Array(4);
+		for (let p = 8, n = 0; n < total;) {
+			const many = d.getUint16(p + 4); p += 8;
+			if (!many) { break; }
+			for (let i = 0; i < 4; i++) { h[i] = d.getInt16(p + i * 2); w[i] = d.getInt16(p + 8 + i * 2); }
+			p += 16;
+			for (let k = 0; k < many; k += 20, p += 8) {
+				let hi = d.getUint32(p), lo = d.getUint32(p + 4);
+				const step = steps[hi >>> 28];
+				hi = (hi << 4) | (lo >>> 28); lo <<= 4;
+				for (let i = Math.min(20, many - k); i > 0; i--) {
+					const r = step[hi >>> 29], guess = (Math.imul(h[0], w[0]) + Math.imul(h[1], w[1]) + Math.imul(h[2], w[2]) + Math.imul(h[3], w[3])) >> 13;
+					const s = Math.max(-32768, Math.min(32767, guess + r)), by = r >> 4;
+					hi = (hi << 3) | (lo >>> 29); lo <<= 3;
+					for (let j = 0; j < 4; j++) { w[j] += h[j] < 0 ? -by : by; }
+					h[0] = h[1]; h[1] = h[2]; h[2] = h[3]; h[3] = s;
+					out[n++] = s / 32768;
+				}
+			}
+		}
+		return { rate, out };
+	}
+	function sfx_give(i, packed) {
+		try {
+			speakers();
+			const { rate, out } = unqoa(Uint8Array.from(atob(packed), (c) => c.charCodeAt(0)));
+			const b = sound.createBuffer(1, out.length, rate);
+			b.copyToChannel(out, 0);
+			made[i] = b;
+		} catch (e) { keep('!', 'sound ' + i + ': ' + e); }
+	}
+	// Two groups: effects, and machines (which also go through effects).
+	function groups() {
+		if (ways) { return; }
+		const all = sound.createGain(), machines = sound.createGain();
+		all.connect(sound.destination); machines.connect(all);
+		ways = [all, machines].map((way) => ({ way, voices: Array.from({ length: MOST }, () => {
+			const v = { no: 0, src: null, loud: sound.createGain(), side: sound.createStereoPanner() };
+			v.loud.connect(v.side); v.side.connect(way);
+			return v;
+		}) }));
+	}
+	function sfx_loud(effects, machines) { if (speakers()) { groups(); ways[0].way.gain.value = effects; ways[1].way.gain.value = machines; } }
+	function rest(v) { if (v.src) { v.src.onended = null; v.src.disconnect(); v.src = null; v.no = 0; } }
+	// Returns a number to move it with, 0 if it can't be heard.
+	function sfx(i, machine, rate, loud, side) {
+		if (!made[i] || !sound || sound.state !== 'running') { return 0; }
+		groups();
+		const l = ways[machine].voices;
+		let v = l[0];
+		for (const q of l) { if (!q.src) { v = q; break; } if (q.no < v.no) { v = q; } }      // all busy: the oldest makes room
+		if (v.src) { v.src.stop(); rest(v); }
+		v.loud.gain.cancelScheduledValues(0); v.side.pan.cancelScheduledValues(0);
+		v.loud.gain.value = loud; v.side.pan.value = side;
+		const s = v.src = sound.createBufferSource();
+		s.buffer = made[i]; s.playbackRate.value = rate; s.connect(v.loud);
+		s.onended = () => rest(v);
+		s.start();
+		v.no = ++count;
+		return v.no;
+	}
+	function sfx_move(no, machine, loud, side) {
+		const v = ways && ways[machine].voices.find((q) => q.no === no);
+		if (v) { v.loud.gain.setTargetAtTime(loud, sound.currentTime, 0.04); v.side.pan.setTargetAtTime(side, sound.currentTime, 0.04); }
+	}
+	// The machine you ride: goes round and round until loud is 0.
+	function sfx_hum(i, rate, loud) {
+		if (!made[i] || !sound) { return; }
+		if (loud <= 0) { if (hum) { hum.src.stop(); hum.src.disconnect(); hum.loud.disconnect(); hum = null; } return; }
+		if (!hum) {
+			groups();
+			hum = { src: sound.createBufferSource(), loud: sound.createGain() };
+			hum.src.buffer = made[i]; hum.src.loop = true; hum.loud.gain.value = 0;
+			hum.src.connect(hum.loud); hum.loud.connect(ways[1].way); hum.src.start();
+		}
+		hum.src.playbackRate.setTargetAtTime(rate, sound.currentTime, 0.05); hum.loud.gain.setTargetAtTime(loud, sound.currentTime, 0.05);
+	}
+
 	// ---- for bug reports ---------------------------------------------------------------------------------------
 	function report(words) {
 		const gl = id('canvas').getContext('webgl2'), more = gl && gl.getExtension('WEBGL_debug_renderer_info');
 		return ['Wildware browser report', new Date().toISOString(), navigator.userAgent,
 			'screen ' + innerWidth + 'x' + innerHeight + ' at ' + devicePixelRatio + ', edges ' + edges() + (app ? ', from the home screen' : ', in the browser'),
 			'graphics ' + (gl ? gl.getParameter(more ? more.UNMASKED_RENDERER_WEBGL : gl.RENDERER) : 'none') + (gl && gl.isContextLost() ? ' LOST' : ''),
-			'loaded in ' + Math.round(ready / 100) / 10 + ' s, played ' + Math.round((performance.now() - began) / 60000) + ' min', recent, 'sound ' + (sound ? sound.state + ' ' + sound.sampleRate + (still > 1 ? ' STUCK' : '') : 'none') + ', songs ' + Object.keys(songs).map((k) => k + ' ' + Math.round(left(k))).join(', '), words, '', 'last lines:'].concat(lines.slice(-60)).join('\n');
+			'loaded in ' + Math.round(ready / 100) / 10 + ' s, played ' + Math.round((performance.now() - began) / 60000) + ' min', recent, 'sound ' + (sound ? sound.state + ' ' + sound.sampleRate + (still > 1 ? ' STUCK' : '') : 'none') + ', sounds ' + made.length + ' played ' + count + ', songs ' + Object.keys(songs).map((k) => k + ' ' + Math.round(left(k))).join(', '), words, '', 'last lines:'].concat(lines.slice(-60)).join('\n');
 	}
 	function copy(words) {
 		const text = report(words);
@@ -289,5 +377,5 @@ window.wild = (function () {
 	}
 	id('canvas').addEventListener('webglcontextlost', () => { gone(); id('load').style.cssText = 'display:flex;opacity:1'; stop('The phone ran out of graphics memory. Your game was saved.'); });
 
-	return { start, pace, edges, play, air, loud, left, end, copy, report, lines, iphone, app, set away(f) { away = f; } };
+	return { start, pace, edges, play, air, loud, left, end, sfx, sfx_give, sfx_loud, sfx_move, sfx_hum, copy, report, lines, iphone, app, set away(f) { away = f; } };
 })();
